@@ -1,0 +1,127 @@
+<mujoco model="xhand1 right">
+  <compiler angle="radian" autolimits="true" meshdir="/extend_robotics_ws/assets/xhand1/meshes"/>
+
+  <asset>
+    <mesh name="right_hand_link"                 file="right_hand_link.STL"/>
+    <mesh name="right_hand_ee_link"              file="right_hand_ee_link.STL"/>
+    <mesh name="right_hand_back_link"            file="right_hand_back_link.STL"/>
+    <mesh name="right_hand_thumb_bend_link"      file="right_hand_thumb_bend_link.STL"/>
+    <mesh name="right_hand_thumb_rota_link1"     file="right_hand_thumb_rota_link1.STL"/>
+    <mesh name="right_hand_thumb_rotaback_link1" file="right_hand_thumb_rotaback_link1.STL"/>
+    <mesh name="right_hand_thumb_rota_link2"     file="right_hand_thumb_rota_link2.STL"/>
+    <mesh name="right_hand_thumb_rotaback_link2" file="right_hand_thumb_rotaback_link2.STL"/>
+    <mesh name="right_hand_thumb_rota_tip"       file="right_hand_thumb_rota_tip.STL"/>
+    <mesh name="right_hand_index_bend_link"      file="right_hand_index_bend_link.STL"/>
+    <mesh name="right_hand_index_rota_link1"     file="right_hand_index_rota_link1.STL"/>
+    <mesh name="right_hand_index_rotaback_link1" file="right_hand_index_rotaback_link1.STL"/>
+    <mesh name="right_hand_index_rota_link2"     file="right_hand_index_rota_link2.STL"/>
+    <mesh name="right_hand_index_rotaback_link2" file="right_hand_index_rotaback_link2.STL"/>
+    <mesh name="right_hand_index_rota_tip"       file="right_hand_index_rota_tip.STL"/>
+    <mesh name="right_hand_mid_link1"            file="right_hand_mid_link1.STL"/>
+    <mesh name="right_hand_midback_link1"        file="right_hand_midback_link1.STL"/>
+    <mesh name="right_hand_mid_link2"            file="right_hand_mid_link2.STL"/>
+    <mesh name="right_hand_midback_link2"        file="right_hand_midback_link2.STL"/>
+    <mesh name="right_hand_mid_tip"              file="right_hand_mid_tip.STL"/>
+    <mesh name="right_hand_ring_link1"           file="right_hand_ring_link1.STL"/>
+    <mesh name="right_hand_ringback_link1"       file="right_hand_ringback_link1.STL"/>
+    <mesh name="right_hand_ring_link2"           file="right_hand_ring_link2.STL"/>
+    <mesh name="right_hand_ringback_link2"       file="right_hand_ringback_link2.STL"/>
+    <mesh name="right_hand_ring_tip"             file="right_hand_ring_tip.STL"/>
+    <mesh name="right_hand_pinky_link1"          file="right_hand_pinky_link1.STL"/>
+    <mesh name="right_hand_pinkyback_link1"      file="right_hand_pinkyback_link1.STL"/>
+    <mesh name="right_hand_pinky_link2"          file="right_hand_pinky_link2.STL"/>
+    <mesh name="right_hand_pinkyback_link2"      file="right_hand_pinkyback_link2.STL"/>
+    <mesh name="right_hand_pinky_tip"            file="right_hand_pinky_tip.STL"/>
+  </asset>
+
+  <worldbody>
+    <body name="right_hand_link" pos="0 0 0" quat="0.9238795 0 0 -0.3826834">
+      <inertial pos="0.010035 -0.003668 0.058270" mass="0.53852" diaginertia="0.00064186 0.00046434 0.00027538"/>
+      <geom type="mesh" mesh="right_hand_link" rgba="0.055 0.055 0.063 1"/>
+      <geom type="mesh" mesh="right_hand_ee_link" pos="0 0 0.065" rgba="0.055 0.055 0.063 1"/>
+      <geom type="mesh" mesh="right_hand_back_link" pos="0 0 0.065" rgba="0.941 0.941 0.941 1"/>
+      <site name="right_hand_tcp" pos="0 0 0.13" size="0.005"/>
+      <camera name="wrist_cam" pos="0 0 0.15" euler="3.14159 0 0" fovy="60"/>
+      <body name="right_hand_thumb_bend_link" pos="0.0095 0.0228 0.0305">
+        <inertial pos="-0.001165 0.014436 0.000054" mass="0.011515" diaginertia="0.00000155 0.00000062 0.00000157"/>
+        <joint name="right_hand_thumb_bend_joint" axis="0 0 -1" range="0 1.832" damping="0.01"/>
+        <geom type="mesh" mesh="right_hand_thumb_bend_link" rgba="0.055 0.055 0.063 1"/>
+        <body name="right_hand_thumb_rota_link1" pos="0.0083177 0.028599 -0.00178" euler="0 0.2618 -0.0407">
+          <inertial pos="-0.000362 0.028768 0.001339" mass="0.132285" diaginertia="0.00003665 0.00001694 0.00004358"/>
+          <joint name="right_hand_thumb_rota_joint1" axis="1 0 0" range="-0.698 1.57" damping="0.01"/>
+          <geom type="mesh" mesh="right_hand_thumb_rota_link1" rgba="0.055 0.055 0.063 1"/>
+          <body name="right_hand_thumb_rota_link2" pos="0 0.0553 0">
+            <inertial pos="-0.000882 0.022534 0.000615" mass="0.035169" diaginertia="0.00000779 0.00000350 0.00000896"/>
+            <joint name="right_hand_thumb_rota_joint2" axis="1 0 0" range="0 1.57" damping="0.01"/>
+            <geom type="mesh" mesh="right_hand_thumb_rota_link2" rgba="0.055 0.055 0.063 1"/>
+            <geom type="mesh" mesh="right_hand_thumb_rota_tip" pos="0 0.050228 0" rgba="0.055 0.055 0.063 1"/>
+          </body>
+        </body>
+      </body>
+      <body name="right_hand_index_bend_link" pos="0.0065 0.0265 0.0899">
+        <inertial pos="-0.000716 0.000119 0.011190" mass="0.068721" diaginertia="0.00001643 0.00001707 0.00000343"/>
+        <joint name="right_hand_index_bend_joint" axis="-1 0 0" range="-0.174 0.174" damping="0.005"/>
+        <geom type="mesh" mesh="right_hand_index_bend_link" rgba="0.055 0.055 0.063 1"/>
+        <body name="right_hand_index_rota_link1" pos="0 0 0.0178">
+          <inertial pos="0.000633 0.000133 0.035587" mass="0.062983" diaginertia="0.00001686 0.00001738 0.00000320"/>
+          <joint name="right_hand_index_joint1" axis="0 1 0" range="0 1.919" damping="0.01"/>
+          <geom type="mesh" mesh="right_hand_index_rota_link1" rgba="0.055 0.055 0.063 1"/>
+          <body name="right_hand_index_rota_link2" pos="0 0 0.0558">
+            <inertial pos="0.001199 -0.000248 0.021379" mass="0.015824" diaginertia="0.00000283 0.00000277 0.00000085"/>
+            <joint name="right_hand_index_joint2" axis="0 1 0" range="0 1.919" damping="0.01"/>
+            <geom type="mesh" mesh="right_hand_index_rota_link2" rgba="0.055 0.055 0.063 1"/>
+            <geom type="mesh" mesh="right_hand_index_rota_tip" pos="0 0 0.042248" rgba="0.055 0.055 0.063 1"/>
+          </body>
+        </body>
+      </body>
+      <body name="right_hand_mid_link1" pos="0.0065 0.004 0.1082">
+        <inertial pos="0.000530 0.000036 0.033278" mass="0.062983" diaginertia="0.00001681 0.00001738 0.00000325"/>
+        <joint name="right_hand_mid_joint1" axis="0 1 0" range="0 1.919" damping="0.01"/>
+        <geom type="mesh" mesh="right_hand_mid_link1" rgba="0.055 0.055 0.063 1"/>
+        <body name="right_hand_mid_link2" pos="0 0 0.0558">
+          <inertial pos="0.001199 -0.000248 0.021379" mass="0.015824" diaginertia="0.00000287 0.00000283 0.00000087"/>
+          <joint name="right_hand_mid_joint2" axis="0 1 0" range="0 1.919" damping="0.01"/>
+          <geom type="mesh" mesh="right_hand_mid_link2" rgba="0.055 0.055 0.063 1"/>
+          <geom type="mesh" mesh="right_hand_mid_tip" pos="0 0 0.042248" rgba="0.055 0.055 0.063 1"/>
+        </body>
+      </body>
+      <body name="right_hand_ring_link1" pos="0.0065 -0.016 0.1052">
+        <inertial pos="0.000530 0.000036 0.033278" mass="0.062983" diaginertia="0.00001681 0.00001738 0.00000325"/>
+        <joint name="right_hand_ring_joint1" axis="0 1 0" range="0 1.919" damping="0.01"/>
+        <geom type="mesh" mesh="right_hand_ring_link1" rgba="0.055 0.055 0.063 1"/>
+        <body name="right_hand_ring_link2" pos="0 0 0.0558">
+          <inertial pos="0.001199 -0.000248 0.021379" mass="0.015824" diaginertia="0.00000287 0.00000283 0.00000087"/>
+          <joint name="right_hand_ring_joint2" axis="0 1 0" range="0 1.919" damping="0.01"/>
+          <geom type="mesh" mesh="right_hand_ring_link2" rgba="0.055 0.055 0.063 1"/>
+          <geom type="mesh" mesh="right_hand_ring_tip" pos="0 0 0.042248" rgba="0.055 0.055 0.063 1"/>
+        </body>
+      </body>
+      <body name="right_hand_pinky_link1" pos="0.0065 -0.036 0.1022">
+        <inertial pos="0.000530 0.000036 0.033278" mass="0.062983" diaginertia="0.00001681 0.00001738 0.00000325"/>
+        <joint name="right_hand_pinky_joint1" axis="0 1 0" range="0 1.919" damping="0.01"/>
+        <geom type="mesh" mesh="right_hand_pinky_link1" rgba="0.055 0.055 0.063 1"/>
+        <body name="right_hand_pinky_link2" pos="0 0 0.0558">
+          <inertial pos="0.001199 -0.000248 0.021379" mass="0.015824" diaginertia="0.00000287 0.00000283 0.00000087"/>
+          <joint name="right_hand_pinky_joint2" axis="0 1 0" range="0 1.919" damping="0.01"/>
+          <geom type="mesh" mesh="right_hand_pinky_link2" rgba="0.055 0.055 0.063 1"/>
+          <geom type="mesh" mesh="right_hand_pinky_tip" pos="0 0 0.042248" rgba="0.055 0.055 0.063 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <general name="thumb_bend"  joint="right_hand_thumb_bend_joint"  ctrlrange="0 1.832" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="thumb_rota1" joint="right_hand_thumb_rota_joint1" ctrlrange="-0.698 1.57" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="thumb_rota2" joint="right_hand_thumb_rota_joint2" ctrlrange="0 1.57" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="index_bend"  joint="right_hand_index_bend_joint"  ctrlrange="-0.174 0.174" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="index_rota1" joint="right_hand_index_joint1"      ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="index_rota2" joint="right_hand_index_joint2"      ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="mid_rota1"   joint="right_hand_mid_joint1"        ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="mid_rota2"   joint="right_hand_mid_joint2"        ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="ring_rota1"  joint="right_hand_ring_joint1"       ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="ring_rota2"  joint="right_hand_ring_joint2"       ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="pinky_rota1" joint="right_hand_pinky_joint1"      ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+    <general name="pinky_rota2" joint="right_hand_pinky_joint2"      ctrlrange="0 1.919" gainprm="100" biasprm="0 -100 -10"/>
+  </actuator>
+</mujoco>

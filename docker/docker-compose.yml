@@ -1,0 +1,21 @@
+name: robot-arm-simulator
+
+services:
+  robot-sim:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: robot-arm-simulator:latest
+    container_name: robot-arm-simulator
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/root/.Xauthority
+      - MUJOCO_GL=egl
+    volumes:
+      - ../:/robot-arm-simulator
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ~/.Xauthority:/root/.Xauthority:rw
+    network_mode: host
+    privileged: true
+    stdin_open: true
+    tty: true

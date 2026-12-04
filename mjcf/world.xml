@@ -1,0 +1,45 @@
+<mujoco model="extend_robotics_world">
+  <!-- Shared scene "chrome": the static environment (lighting, ground, skybox,
+       fixed cameras) common to every robot scene. This spec is the ATTACH PARENT
+       so its <option>/<visual>/skybox/assets survive the merge (a child spec's
+       would be dropped). The robot attaches into `robot_mount`; the task objects
+       (mjcf/objects.xml) are attached AFTERWARDS so the object freejoints land
+       behind the robot joints in qpos order — matching the old scene files, which
+       `include` the robot before defining the task objects. (MjSpec.attach always
+       appends to the worldbody, so order is controlled by attach sequence, not by
+       the frame's position in this file.) -->
+
+  <option integrator="implicitfast" timestep="0.001" iterations="200" tolerance="1e-10"/>
+
+  <statistic center="0.3 0 0.4" extent="0.8"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="150" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0"
+             width="512" height="512"/>
+    <texture name="groundplane" type="2d" builtin="checker"
+             rgb1="0.2 0.2 0.2" rgb2="0.3 0.3 0.3" width="512" height="512"/>
+    <material name="groundplane" texture="groundplane" texrepeat="5 5" texuniform="true"/>
+  </asset>
+
+  <worldbody>
+    <!-- robot attaches here (identity mount at the base origin) -->
+    <frame name="robot_mount"/>
+
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="ground" type="plane" size="2 2 0.05" material="groundplane"
+          conaffinity="1" condim="3"/>
+
+    <!-- fixed cameras (wrist cam lives on the end-effector). front/side aim at the
+         workspace centre [0.35 0.35 0.1]; xyaxes are the camera X/Y axes in world
+         coords (camera looks down its -Z). -->
+    <camera name="overhead_cam" pos="-0.6 -0.5 1.0" xyaxes="0.667 -0.745 0 0.445 0.398 0.801" fovy="60"/>
+    <camera name="front_cam" pos="1.1 0.35 0.5" xyaxes="0 1 0 -0.471 0 0.883" fovy="58"/>
+    <camera name="side_cam"  pos="0.35 1.1 0.5" xyaxes="-1 0 0 0 -0.471 0.883" fovy="58"/>
+  </worldbody>
+</mujoco>

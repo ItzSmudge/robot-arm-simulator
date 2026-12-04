@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat /home/shcooray/extend_robotics_ws/timeline.md 2>/dev/null || true",
+            "statusMessage": "Loading project timeline"
+          }
+        ]
+      }
+    ]
+  }
+}

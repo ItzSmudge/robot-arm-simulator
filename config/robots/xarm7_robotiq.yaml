@@ -1,0 +1,93 @@
+# xArm7 + Robotiq 2F-85 — the cross-combination that proves the A+E decomposition:
+# a Menagerie end-effector on the workspace's own arm, sharing the EE file with
+# config/robots/ur5e.yaml and the arm file with gripper.yaml/xhand.yaml.
+arm:     assets/xarm7/xarm7_arm.xml
+ee:      assets/robotiq_2f85/robotiq_2f85.xml
+world:   mjcf/world.xml
+objects: mjcf/objects.xml
+
+ee_site:      robotiq_tcp   # added to the vendored EE, between the pads
+wrist_camera: wrist_cam
+
+# The 2F-85 is authored for an elliptic friction cone (see its Menagerie README);
+# its own <option> is dropped when it is attached into world.xml, so the scene
+# asks for it back here. Other scenes keep MuJoCo's pyramidal default.
+physics:
+  cone: elliptic
+  impratio: 10
+
+render:
+  width:  256
+  height: 256
+
+cameras:
+  - {key: wrist,    name: wrist_cam,    topic: /rgb_image}
+  - {key: overhead, name: overhead_cam, topic: /overhead_image}
+  - {key: front,    name: front_cam,    topic: /front_image}
+  - {key: side,     name: side_cam,     topic: /side_image}
+
+# Same downward-pointing arm home as the other xArm7 scenes.
+arm_home:
+  joint2: -0.247
+  joint4:  0.909
+  joint6:  1.15644
+
+objects_home:
+  cylinder_joint: [0.5, 0.0, 0.03, 1, 0, 0, 0]
+
+# One tendon actuator; ctrl is 0-255 (the 2F-85's re-scaled position input).
+hand_open:
+  fingers_actuator: 0.0
+hand_close:
+  fingers_actuator: 255.0
+
+grasp_pads: [left_pad1, right_pad1]
+
+spawn:
+  x: [0.10, 0.60]
+  y: [0.10, 0.60]
+  reach: [0.28, 0.62]
+  min_target_dist: 0.15
+  # Used only if 200 samples are all rejected. Several candidates are
+  # allowed and the one FARTHEST from the target wins: with the target
+  # randomized, a single fixed fallback can itself land inside
+  # min_target_dist and produce the already-solved episode it exists
+  # to prevent.
+  fallback: [[0.50, 0.05], [0.15, 0.55]]
+
+domain_randomization:
+  lighting:
+    pos_jitter: 0.30
+    diffuse_scale: [0.7, 1.3]
+    headlight_diffuse: [0.35, 0.75]
+    headlight_ambient: [0.15, 0.45]
+  cameras:
+    pos_jitter: 0.020
+    rot_jitter_deg: 2.0
+    fovy_jitter: 3.0
+    exclude: []
+  materials:
+    cylinder_obj: {hue: [0.0, 1.0], sat: [0.55, 1.0], val: [0.45, 0.95]}
+    target:       {hue: [0.20, 0.45], sat: [0.5, 1.0], val: [0.5, 0.9], alpha: 0.4}
+    groundplane:  {hue: [0.0, 1.0], sat: [0.0, 0.25], val: [0.35, 0.85]}
+  target:
+    # Placement target position. MEASURED by `test_dr_envelope.py --targets`,
+    # which sweeps the target over the same grid the spawn scan uses and scores
+    # only the spawns a real episode could pair with it (>= min_target_dist).
+    # ur5e and xarm7_robotiq: 29/29 grid points clean. gripper: 27/29 — targets
+    # near (0.22, 0.30) miss on ONE spawn, (0.30, 0.15), by 0.047-0.064 m. That
+    # is a marginal transport error (typical is 0.002-0.037 m), not the
+    # fling-on-release failure that forced the object half_height floor, and it
+    # is the xArm-gripper rig's own weakness rather than a target-range problem.
+    # The box below is therefore the swept region kept off the annulus edges,
+    # not one carved around a single rig's interior cell. Full draws including
+    # the target score pick 40/40, place 39/40 (`--seeds 12`).
+    x: [0.15, 0.55]
+    y: [0.15, 0.55]
+    reach: [0.32, 0.60]   # m from base — an unreachable target is unsolvable
+    fallback: [0.35, 0.35]
+  object:
+    radius:      [0.022, 0.036]
+    half_height: [0.026, 0.036]
+    mass:        [0.10, 0.80]
+    friction_slide: [0.5, 1.8]

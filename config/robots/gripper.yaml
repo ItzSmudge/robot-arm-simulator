@@ -1,0 +1,110 @@
+# xArm7 + parallel gripper. Paths are relative to the workspace root.
+arm:     assets/xarm7/xarm7_arm.xml
+ee:      assets/xarm7/gripper.xml
+world:   mjcf/world.xml
+objects: mjcf/objects.xml
+
+ee_site:      link_tcp     # site the IK drives to the EE Cartesian target
+wrist_camera: wrist_cam    # on-EE camera (kept for the wrist-cam reference)
+
+# Offscreen render resolution (all cameras share one renderer).
+render:
+  width:  256
+  height: 256
+
+# Cameras to render + publish. `key` names the recorder column (observation.<key>_image).
+cameras:
+  - {key: wrist,    name: wrist_cam,    topic: /rgb_image}
+  - {key: overhead, name: overhead_cam, topic: /overhead_image}
+  - {key: front,    name: front_cam,    topic: /front_image}
+  - {key: side,     name: side_cam,     topic: /side_image}
+
+# Home pose for the scene_home keyframe (arm joints not listed default to 0;
+# EE/hand joints stay at their model default = open).
+arm_home:
+  joint2: -0.247
+  joint4:  0.909
+  joint6:  1.15644
+
+# Free-floating task objects at home: joint_name -> [x, y, z, qw, qx, qy, qz].
+objects_home:
+  cylinder_joint: [0.5, 0.0, 0.03, 1, 0, 0, 0]
+
+# Hand control: per-actuator ctrl at open (hand_cmd=0) and closed (hand_cmd=1);
+# sim_node linearly blends between them. The gripper is one tendon actuator.
+hand_open:
+  gripper: 0.0
+hand_close:
+  gripper: 0.85
+
+# Finger-pad geoms (benchmark only: tools/test_grasp.py measures the EE-site ->
+# pad vertical offset from these, so the scripted grasp height follows the rig).
+grasp_pads: [left_finger_pad_1, right_finger_pad_1]
+
+# Object spawn sampling (was hardcoded in sim_node). The reach annulus is
+# arm-specific, so it belongs to the robot config.
+spawn:
+  x: [0.10, 0.60]
+  y: [0.10, 0.60]
+  reach: [0.28, 0.62]      # m from base: nearer can't be oriented, further is unreliable
+  min_target_dist: 0.15    # keep spawns off the target so every episode needs a transport
+  # Used only if 200 samples are all rejected. Several candidates are
+  # allowed and the one FARTHEST from the target wins: with the target
+  # randomized, a single fixed fallback can itself land inside
+  # min_target_dist and produce the already-solved episode it exists
+  # to prevent.
+  fallback: [[0.50, 0.05], [0.15, 0.55]]
+
+# Per-episode domain randomization (opt-in: `randomize:=true`).
+# Ranges are [lo, hi] uniform; omit a section to leave that axis fixed.
+domain_randomization:
+  lighting:
+    pos_jitter: 0.30          # m, per-axis, on each <light>
+    diffuse_scale: [0.7, 1.3]
+    headlight_diffuse: [0.35, 0.75]
+    headlight_ambient: [0.15, 0.45]
+  cameras:
+    pos_jitter: 0.020         # m — mimics real camera mounting tolerance
+    rot_jitter_deg: 2.0
+    fovy_jitter: 3.0
+    exclude: []               # e.g. [wrist_cam] to keep the wrist view fixed
+  materials:                  # HSV ranges -> RGBA
+    cylinder_obj: {hue: [0.0, 1.0], sat: [0.55, 1.0], val: [0.45, 0.95]}
+    target:       {hue: [0.20, 0.45], sat: [0.5, 1.0], val: [0.5, 0.9], alpha: 0.4}
+    groundplane:  {hue: [0.0, 1.0], sat: [0.0, 0.25], val: [0.35, 0.85]}
+  target:
+    # Placement target position. MEASURED by `test_dr_envelope.py --targets`,
+    # which sweeps the target over the same grid the spawn scan uses and scores
+    # only the spawns a real episode could pair with it (>= min_target_dist).
+    # ur5e and xarm7_robotiq: 29/29 grid points clean. gripper: 27/29 — targets
+    # near (0.22, 0.30) miss on ONE spawn, (0.30, 0.15), by 0.047-0.064 m. That
+    # is a marginal transport error (typical is 0.002-0.037 m), not the
+    # fling-on-release failure that forced the object half_height floor, and it
+    # is the xArm-gripper rig's own weakness rather than a target-range problem.
+    # The box below is therefore the swept region kept off the annulus edges,
+    # not one carved around a single rig's interior cell. Full draws including
+    # the target score pick 40/40, place 39/40 (`--seeds 12`).
+    x: [0.15, 0.55]
+    y: [0.15, 0.55]
+    reach: [0.32, 0.60]   # m from base — an unreachable target is unsolvable
+    fallback: [0.35, 0.35]
+  object:
+    # CALIBRATED by tools/test_dr_envelope.py (5 spawn positions per value).
+    # Reliable spans measured: radius 0.020-0.040 (0.016 and 0.044 failed),
+    # mass 0.05-1.10 and friction 0.3-2.2 (no failure anywhere swept).
+    # half_height was floored at 0.028 by what looked like a release/retract
+    # instability (short objects flung 0.11-0.36 m, non-monotonically). Fixed
+    # 2026-09-05: the scripted place was driving the EE site BELOW the floor to
+    # reach a short object's mid-height, blocking the arm and winding up the
+    # position servo, which unwound as a lateral sweep on retract. With the
+    # grasp height kept off the ground the 1-D sweep is clean over 0.016-0.042,
+    # and the wide+short corner (r=0.036) recovers from 0/5 at h=0.020 to 5/5
+    # from h=0.022. What binds now is placement ACCURACY, which degrades
+    # gradually with height: over 24 full draws (73 attempts) the place rate is
+    # 99% at floor 0.028, 96% at 0.026 and 93% at 0.024, every miss a 0.044-
+    # 0.050 m near-base-target error (the rig's own weak spot) rather than a
+    # fling. 0.026 buys the wider range at a measured, gentle cost.
+    radius:      [0.022, 0.036]
+    half_height: [0.026, 0.036]
+    mass:        [0.10, 0.80]
+    friction_slide: [0.5, 1.8]

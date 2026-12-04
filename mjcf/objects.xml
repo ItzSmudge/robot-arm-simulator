@@ -1,0 +1,39 @@
+<mujoco model="extend_robotics_objects">
+  <!-- Task objects for the pick-and-place scene. Attached into world.xml AFTER
+       the robot so the cylinder freejoint follows the robot joints in qpos order.
+       target_site and spawn_zone_border carry no joints (qpos-inert). -->
+
+  <asset>
+    <material name="cylinder_obj" rgba="0.8 0.3 0.1 1"/>
+    <material name="target"       rgba="0.2 0.8 0.2 0.4"/>
+  </asset>
+
+  <worldbody>
+    <!-- task object: cylinder to pick -->
+    <body name="cylinder_obj" pos="0.5 0.0 0.03">
+      <freejoint name="cylinder_joint"/>
+      <geom type="cylinder" size="0.025 0.03" material="cylinder_obj"
+            mass="0.3" condim="4" friction="1.2 0.01 0.001"
+            solimp="0.95 0.99 0.001" solref="0.02 1"/>
+      <site name="cylinder_top" pos="0 0 0.03" size="0.005"/>
+    </body>
+
+    <!-- target placement zone -->
+    <body name="target_site" pos="0.35 0.35 0.001">
+      <geom type="cylinder" size="0.028 0.001" material="target"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Cylinder spawn zone border (50x50 cm centred at [0.35, 0.35]) -->
+    <body name="spawn_zone_border" pos="0 0 0">
+      <geom type="box" size="0.25 0.003 0.001" pos="0.35 0.10 0.001"
+            rgba="1.0 0.85 0.0 1.0" contype="0" conaffinity="0"/>
+      <geom type="box" size="0.25 0.003 0.001" pos="0.35 0.60 0.001"
+            rgba="1.0 0.85 0.0 1.0" contype="0" conaffinity="0"/>
+      <geom type="box" size="0.003 0.25 0.001" pos="0.10 0.35 0.001"
+            rgba="1.0 0.85 0.0 1.0" contype="0" conaffinity="0"/>
+      <geom type="box" size="0.003 0.25 0.001" pos="0.60 0.35 0.001"
+            rgba="1.0 0.85 0.0 1.0" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>
