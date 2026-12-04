@@ -3,7 +3,7 @@
 **A configurable MuJoCo + ROS 2 simulator for teleoperating robot arms and recording demonstration data for Vision-Language-Action (VLA) policies.**
 
 <p align="center">
-  <img src="docs/media/arm-sim-grid.gif" alt="Four arm and end-effector combinations performing the same pick-and-place task" width="800">
+  <img src="docs/media/arm-sim-grid.gif" alt="xArm7, UR5e and Franka Panda rigs with parallel grippers performing the same pick-and-place task" width="800">
 </p>
 
 You teleoperate an arm in MuJoCo, render up to four camera views, and record each demonstration as a Parquet episode. Every frame has ground-truth success labels and subtask labels, ready for VLA training. The simulator was built alongside the [Extend Robotics VLA project](https://github.com/ItzSmudge/IXN-Project-Team-Extensify), where we trained SmolVLA on a real xArm 7.
